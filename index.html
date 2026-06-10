@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Arpit — DevOps Engineer. AWS, Kubernetes, Docker, CI/CD, Python Automation.">
+<title>Arpit | DevOps Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & VARS ──────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:       #080b0e;
+  --bg2:      #0d1117;
+  --surface:  #111820;
+  --border:   #1e2d3d;
+  --green:    #00ff88;
+  --cyan:     #00d4ff;
+  --amber:    #ffb347;
+  --red:      #ff4d6d;
+  --text:     #cdd9e5;
+  --muted:    #56687a;
+  --white:    #e6edf3;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* ─── CUSTOM CURSOR ─────────────────────────────────── */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(0,255,136,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.2s, height 0.2s;
+}
+
+/* ─── SCANLINES OVERLAY ─────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.06) 2px,
+    rgba(0,0,0,0.06) 4px
+  );
+  pointer-events: none;
+  z-index: 9990;
+}
+
+/* ─── MATRIX CANVAS ─────────────────────────────────── */
+#matrix {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── NAV ───────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 56px;
+  background: rgba(8,11,14,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-size: 13px;
+  color: var(--green);
+  letter-spacing: 1px;
+}
+
+.nav-logo span { color: var(--muted); }
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1px;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-links a::before {
+  content: '// ';
+  color: var(--border);
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--green); }
+.nav-links a:hover::before { color: var(--green); }
+
+/* ─── WRAPPER ───────────────────────────────────────── */
+.page { position: relative; z-index: 1; }
+
+/* ─── HERO ──────────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 40px 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.hero-prompt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s forwards;
+}
+
+.hero-prompt::before {
+  content: '$ ';
+  color: var(--green);
+}
+
+.hero-name {
+  font-family: 'Clash Display', sans-serif;
+  font-size: clamp(52px, 10vw, 110px);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--white);
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.4s forwards;
+}
+
+.hero-name span {
+  color: var(--green);
+  position: relative;
+}
+
+.hero-name span::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 3px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: lineIn 0.5s 1.2s forwards;
+}
+
+@keyframes lineIn { to { transform: scaleX(1); } }
+
+.hero-role {
+  font-size: 14px;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.6s forwards;
+}
+
+.hero-bio {
+  max-width: 560px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.8s forwards;
+}
+
+.hero-bio strong { color: var(--text); font-weight: 500; }
+
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.6s 1s forwards;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.2s;
+  cursor: none;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #080b0e;
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  background: #00cc70;
+  box-shadow: 0 0 30px rgba(0,255,136,0.3);
+}
+
+.btn-ghost {
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 20px rgba(0,255,136,0.1);
+}
+
+/* Typing cursor */
+.type-cursor {
+  display: inline-block;
+  width: 2px; height: 1em;
+  background: var(--green);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Status bar */
+.status-bar {
+  position: absolute;
+  bottom: 40px; left: 40px;
+  display: flex;
+  gap: 24px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+  animation: fadeUp 0.5s 1.4s forwards;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,255,136,0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(0,255,136,0); }
+}
+
+/* ─── SECTION BASE ──────────────────────────────────── */
+section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 80px 40px;
+  border-top: 1px solid var(--border);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.section-num {
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 2px;
+}
+
+.section-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  color: var(--white);
+}
+
+/* ─── SKILLS ────────────────────────────────────────── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.skill-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.2s;
+}
+
+.skill-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.skill-card.green::after  { background: var(--green); }
+.skill-card.cyan::after   { background: var(--cyan); }
+.skill-card.amber::after  { background: var(--amber); }
+.skill-card.red::after    { background: var(--red); }
+
+.skill-card:hover {
+  border-color: rgba(0,255,136,0.3);
+  transform: translateY(-2px);
+}
+
+.skill-icon {
+  font-size: 24px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.skill-name {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tag {
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.tag-green { border-color: rgba(0,255,136,0.3); color: var(--green); background: rgba(0,255,136,0.07); }
+.tag-cyan  { border-color: rgba(0,212,255,0.3); color: var(--cyan);  background: rgba(0,212,255,0.07); }
+.tag-amber { border-color: rgba(255,179,71,0.3); color: var(--amber); background: rgba(255,179,71,0.07); }
+.tag-red   { border-color: rgba(255,77,109,0.3); color: var(--red);  background: rgba(255,77,109,0.07); }
+
+/* ─── PROJECTS ──────────────────────────────────────── */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 28px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+
+.project-card:hover {
+  border-color: rgba(0,255,136,0.3);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.project-name {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.project-links {
+  display: flex;
+  gap: 10px;
+}
+
+.project-links a {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+  transition: color 0.2s;
+  letter-spacing: 1px;
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.project-links a:hover { color: var(--green); border-color: var(--green); }
+
+.project-desc {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ─── TERMINAL BLOCK ────────────────────────────────── */
+.terminal {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 48px 0 0;
+}
+
+.terminal-bar {
+  background: #161b22;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot-red    { background: #ff5f57; }
+.dot-yellow { background: #febc2e; }
+.dot-green  { background: #28c840; }
+
+.terminal-title {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 8px;
+  letter-spacing: 1px;
+}
+
+.terminal-body {
+  padding: 20px 24px;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.t-line { display: flex; gap: 8px; }
+.t-prompt { color: var(--green); user-select: none; flex-shrink: 0; }
+.t-cmd { color: var(--text); }
+.t-comment { color: var(--muted); font-style: italic; }
+.t-out { color: var(--cyan); padding-left: 16px; }
+.t-blank { height: 8px; }
+
+/* ─── CONTACT ───────────────────────────────────────── */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.contact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px 24px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: border-color 0.2s, background 0.2s;
+  color: var(--text);
+}
+
+.contact-card:hover {
+  border-color: var(--green);
+  background: rgba(0,255,136,0.04);
+}
+
+.contact-icon { font-size: 20px; flex-shrink: 0; }
+
+.contact-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.contact-value {
+  font-size: 13px;
+  color: var(--white);
+  font-weight: 500;
+}
+
+/* ─── FOOTER ────────────────────────────────────────── */
+footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 40px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+footer span { color: var(--green); }
+
+/* ─── ANIMATIONS ────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────── */
+@media (max-width: 700px) {
+  nav { padding: 0 20px; }
+  .nav-links { gap: 16px; }
+  #hero, section { padding-left: 20px; padding-right: 20px; }
+  .status-bar { left: 20px; }
+  .contact-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+  .hero-name { font-size: 52px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Matrix rain -->
+<canvas id="matrix"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>~/</span>ARPIT DIXIT</div>
+  <ul class="nav-links">
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section id="hero" style="border-top:none;">
+    <div class="hero-prompt">whoami</div>
+    <div class="hero-name">ARPIT<br><span>DIXIT</span></div>
+    <div class="hero-role">DevOps Engineer &nbsp;/&nbsp; Cloud Infrastructure</div>
+    <p class="hero-bio">
+      Building <strong>scalable cloud infrastructure</strong> with AWS, Kubernetes &amp; Docker.
+      Passionate about <strong>CI/CD automation</strong>, self-healing systems, and
+      turning complex infra into clean, reliable pipelines.<br><br>
+      BCA Student · Uttar Pradesh, India · <strong>Open to freelance &amp; remote opportunities.</strong>
+    </p>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn btn-primary">View Projects →</a>
+      <a href="#contact" class="btn btn-ghost">Hire Me</a>
+      <a href="https://github.com/ARPITDIXIT789" target="_blank" class="btn btn-ghost">GitHub ↗</a>
+    </div>
+
+    <div class="status-bar">
+      <span><span class="status-dot"></span>Available for work</span>
+      <span>📍 India (Remote)</span>
+      <span>🕐 <span id="ist-time"></span> IST</span>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-header">
+      <span class="section-num">01.</span>
+      <h2 class="section-title">Tech Stack</h2>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card green reveal">
+        <span class="skill-icon">☁️</span>
+        <div class="skill-name">Cloud &amp; DevOps</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px;">Deploying and managing production infrastructure on AWS with hands-on Kubernetes experience.</p>
+        <div class="skill-tags">
+          <span class="tag tag-green">AWS EC2</span>
+          <span class="tag tag-green">Kubernetes</span>
+          <span class="tag tag-green">Kubeadm</span>
+          <span class="tag tag-green">Helm</span>
+          <span class="tag tag-green">Terraform</span>
+        </div>
+      </div>
+
+      <div class="skill-card cyan reveal">
+        <span class="skill-icon">🐳</span>
+        <div class="skill-name">Containerization</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px;">Building, optimizing and shipping multi-tier containerized applications to production.</p>
+        <div class="skill-tags">
+          <span class="tag tag-cyan">Docker</span>
+          <span class="tag tag-cyan">Docker Compose</span>
+          <span class="tag tag-cyan">DockerHub</span>
+          <span class="tag tag-cyan">Nginx</span>
+          <span class="tag tag-cyan">FastAPI</span>
+        </div>
+      </div>
+
+      <div class="skill-card amber reveal">
+        <span class="skill-icon">⚙️</span>
+        <div class="skill-name">CI/CD &amp; Automation</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px;">Automated pipelines, self-healing bash scripts, Telegram alerting systems.</p>
+        <div class="skill-tags">
+          <span class="tag tag-amber">GitHub Actions</span>
+          <span class="tag tag-amber">Bash Scripting</span>
+          <span class="tag tag-amber">Linux</span>
+          <span class="tag tag-amber">Git</span>
+          <span class="tag tag-amber">Cron</span>
+        </div>
+      </div>
+
+      <div class="skill-card red reveal">
+        <span class="skill-icon">🐍</span>
+        <div class="skill-name">Development</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px;">Python automation, REST APIs, bots, web tools and scripting for real-world problems.</p>
+        <div class="skill-tags">
+          <span class="tag tag-red">Python</span>
+          <span class="tag tag-red">FastAPI</span>
+          <span class="tag tag-red">C++</span>
+          <span class="tag tag-red">HTML/CSS</span>
+          <span class="tag tag-red">JavaScript</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-header">
+      <span class="section-num">02.</span>
+      <h2 class="section-title">Projects</h2>
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <div class="project-name">DevPulse</div>
+          <div class="project-links">
+            <a href="https://github.com/ARPITDIXIT789/devpulse" target="_blank">↗ GitHub</a>
+          </div>
+        </div>
+        <p class="project-desc">
+          Self-healing Kubernetes monitoring system deployed on AWS EC2.
+          Bash script continuously checks pod health and sends real-time Telegram alerts on failure. Auto-restarts unhealthy pods.
+        </p>
+        <div class="project-stack">
+          <span class="tag tag-green">Kubernetes</span>
+          <span class="tag tag-green">AWS EC2</span>
+          <span class="tag tag-amber">Bash</span>
+          <span class="tag tag-amber">Telegram API</span>
+          <span class="tag tag-cyan">Docker</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <div class="project-name">Insta No Crop</div>
+          <div class="project-links">
+            <a href="https://github.com/ARPITDIXIT789/insta-no-crop" target="_blank">↗ GitHub</a>
+          </div>
+        </div>
+        <p class="project-desc">
+          2-tier production app: Nginx reverse proxy + FastAPI backend for intelligent image processing.
+          Deployed on self-managed Kubeadm cluster. Handles image padding &amp; format conversion for social media.
+        </p>
+        <div class="project-stack">
+          <span class="tag tag-cyan">Nginx</span>
+          <span class="tag tag-red">FastAPI</span>
+          <span class="tag tag-cyan">Docker</span>
+          <span class="tag tag-green">Kubeadm</span>
+          <span class="tag tag-red">Python</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <div class="project-name">Telegram Bot (Free Host)</div>
+          <div class="project-links">
+            <a href="https://github.com/ARPITDIXIT789" target="_blank">↗ GitHub</a>
+          </div>
+        </div>
+        <p class="project-desc">
+          Python Telegram bot deployed free using Render.com + UptimeRobot keep-alive. No credit card required. Fully automated, zero-cost hosting architecture.
+        </p>
+        <div class="project-stack">
+          <span class="tag tag-red">Python</span>
+          <span class="tag tag-amber">Render.com</span>
+          <span class="tag tag-amber">UptimeRobot</span>
+          <span class="tag tag-cyan">Telegram API</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <div class="project-name">K8s KubeStarter Labs</div>
+          <div class="project-links">
+            <a href="https://github.com/arpit-op" target="_blank">↗ GitHub</a>
+          </div>
+        </div>
+        <p class="project-desc">
+          Hands-on Kubernetes lab exercises — Deployments, Services, Ingress, ConfigMaps, PersistentVolumes, RBAC, HPA. Real debugging scenarios solved.
+        </p>
+        <div class="project-stack">
+          <span class="tag tag-green">Kubernetes</span>
+          <span class="tag tag-cyan">kubectl</span>
+          <span class="tag tag-green">YAML</span>
+          <span class="tag tag-amber">Linux</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Terminal block -->
+    <div class="terminal reveal">
+      <div class="terminal-bar">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <span class="terminal-title">arpit@devops:~$ kubectl get pods -A</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">kubectl get nodes</span></div>
+        <div class="t-line"><span class="t-out">NAME &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; STATUS &nbsp;&nbsp; ROLES &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; AGE &nbsp; VERSION</span></div>
+        <div class="t-line"><span class="t-out">master-node &nbsp;&nbsp;&nbsp;&nbsp; Ready &nbsp;&nbsp;&nbsp; control-plane &nbsp; 47d &nbsp; v1.28.0</span></div>
+        <div class="t-line"><span class="t-out">worker-node-01 &nbsp; Ready &nbsp;&nbsp;&nbsp; &lt;none&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 47d &nbsp; v1.28.0</span></div>
+        <div class="t-blank"></div>
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">kubectl get deployments</span></div>
+        <div class="t-line"><span class="t-out">NAME &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; READY &nbsp; UP-TO-DATE &nbsp; AVAILABLE</span></div>
+        <div class="t-line"><span class="t-out">devpulse &nbsp;&nbsp;&nbsp;&nbsp; 3/3 &nbsp;&nbsp;&nbsp; 3 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 3</span></div>
+        <div class="t-line"><span class="t-out">insta-crop &nbsp;&nbsp; 2/2 &nbsp;&nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2</span></div>
+        <div class="t-blank"></div>
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">echo "All systems operational ✓"</span></div>
+        <div class="t-line"><span class="t-out">All systems operational ✓ <span class="type-cursor"></span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-header">
+      <span class="section-num">03.</span>
+      <h2 class="section-title">Get In Touch</h2>
+    </div>
+
+    <p style="color:var(--muted);font-size:13px;max-width:480px;margin-bottom:32px;line-height:1.8;">
+      Looking for a <strong style="color:var(--text)">DevOps freelancer</strong> to set up your cloud infra, Kubernetes cluster, CI/CD pipeline or automation? Let's talk.
+    </p>
+
+    <div class="contact-grid">
+      <a href="mailto:arpitdixit942@gmail.com" class="contact-card reveal">
+        <span class="contact-icon">📧</span>
+        <div>
+          <div class="contact-label">EMAIL</div>
+          <div class="contact-value">arpitdixit942@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://github.com/ARPITDIXIT789" target="_blank" class="contact-card reveal">
+        <span class="contact-icon">🐙</span>
+        <div>
+          <div class="contact-label">GITHUB</div>
+          <div class="contact-value">github.com/ARPITDIXIT789</div>
+        </div>
+      </a>
+      <a href="https://linkedin.com/in/arpitdevops" target="_blank" class="contact-card reveal">
+        <span class="contact-icon">💼</span>
+        <div>
+          <div class="contact-label">LINKEDIN</div>
+          <div class="contact-value">linkedin.com/in/arpitdevops</div>
+        </div>
+      </a>
+      <a href="https://fiverr.com" target="_blank" class="contact-card reveal">
+        <span class="contact-icon">💚</span>
+        <div>
+          <div class="contact-label">FIVERR</div>
+          <div class="contact-value">Available for freelance gigs</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <span>~/arpit-dixit</span>
+  <span>Built with ❤️ + raw HTML · <span>2026</span></span>
+  <span>IST · India 🇮🇳</span>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) *.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '56px';
+    ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(0,255,136,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '36px';
+    ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(0,255,136,0.4)';
+  });
+});
+
+/* ── MATRIX ── */
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const chars = 'アイウエオカキクケコABCDEFGHIJKLMNOP0123456789<>{}[]|/\\';
+const fontSize = 14;
+let cols = Math.floor(canvas.width / fontSize);
+let drops = Array(cols).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(8,11,14,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = fontSize + 'px JetBrains Mono, monospace';
+  for (let i = 0; i < drops.length; i++) {
+    const c = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(c, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 60);
+
+/* ── IST TIME ── */
+function updateTime() {
+  const now = new Date();
+  const ist = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  }).format(now);
+  const el = document.getElementById('ist-time');
+  if (el) el.textContent = ist;
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 0.08 + 's';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
